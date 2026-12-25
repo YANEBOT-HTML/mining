@@ -28,7 +28,7 @@
     <div style="flex:1;text-align:right;"><div style="font-size:9px;color:#6a6a8a;">ДЕНЬГИ</div><div id="walletUsd" style="font-size:16px;font-weight:800;color:#4ade80;">$0.00</div></div>
   </div>
 
-  <div style="background:rgba(251,191,36,.08);border:1px solid rgba(251,191,36,.25);border-radius:12px;padding:8px 12px;display:flex;justify-content:space-between;font-size:11px;margin-bottom:8px;">
+  <div onclick="adminTapTrigger()" style="cursor:pointer;background:rgba(251,191,36,.08);border:1px solid rgba(251,191,36,.25);border-radius:12px;padding:8px 12px;display:flex;justify-content:space-between;font-size:11px;margin-bottom:8px;">
     <span style="color:#fbbf24;">📈 Курс BTC</span>
     <span id="btcRate" style="font-weight:700;">$64,000</span>
   </div>
@@ -150,6 +150,28 @@
   <div style="background:#181824;border:1px solid #242436;border-radius:14px;padding:14px 16px;margin-bottom:10px;">
     <h4 style="color:#4ade80;font-size:13px;margin:0 0 6px;">🔄 6. Перерождение</h4>
     <p style="color:#a0a0c0;font-size:11px;line-height:1.5;margin:0;">Сброс → множитель ×1.5–×10 + RTX 1090.</p>
+</div> <div id="adminModal" style="position:fixed;inset:0;background:rgba(10,10,15,.95);z-index:500;display:none;align-items:center;justify-content:center;padding:16px;overflow-y:auto;">
+  <div style="background:#181824;border:1px solid #4a2a6a;border-radius:20px;padding:20px;width:100%;max-width:380px;">
+    <div id="adminLogin" style="text-align:center;">
+      <h3 style="color:#e0e0f0;font-size:16px;margin:0 0 12px;">🔒 Вход</h3>
+      <input id="adminLoginInput" type="text" placeholder="Логин" style="width:100%;padding:10px;border-radius:10px;border:1px solid #2a2a40;background:#0e0e16;color:#e0e0f0;font-size:13px;margin-bottom:8px;box-sizing:border-box;">
+      <input id="adminPassInput" type="password" placeholder="Пароль" style="width:100%;padding:10px;border-radius:10px;border:1px solid #2a2a40;background:#0e0e16;color:#e0e0f0;font-size:13px;margin-bottom:12px;box-sizing:border-box;">
+      <button onclick="adminTryLogin()" style="width:100%;padding:12px;border-radius:12px;border:none;background:#4ade80;color:#0a0a0f;font-weight:700;cursor:pointer;">Войти</button>
+      <button onclick="closeAdmin()" style="width:100%;margin-top:8px;padding:12px;border-radius:12px;border:none;background:#2a2a40;color:#a0a0c0;font-weight:700;cursor:pointer;">Отмена</button>
+    </div>
+    <div id="adminPanel" style="display:none;">
+      <h3 style="color:#e0e0f0;font-size:16px;margin:0 0 12px;">🛠 Админ-панель</h3>
+      <div style="display:flex;gap:6px;margin-bottom:10px;">
+        <button onclick="adminStartEvent('admin')" style="flex:1;padding:10px;border-radius:10px;border:none;background:#f87171;color:#0a0a0f;font-weight:700;font-size:11px;cursor:pointer;">АДМИН ×5</button>
+        <button onclick="adminStartEvent('taco')" style="flex:1;padding:10px;border-radius:10px;border:none;background:#fbbf24;color:#0a0a0f;font-weight:700;font-size:11px;cursor:pointer;">ТАКО ×3</button>
+        <button onclick="adminStartEvent('ufo')" style="flex:1;padding:10px;border-radius:10px;border:none;background:#10b981;color:#fff;font-weight:700;font-size:11px;cursor:pointer;">UFO ×7</button>
+      </div>
+      <button onclick="adminStopEvents()" style="width:100%;padding:12px;border-radius:12px;border:none;background:#ef4444;color:#fff;font-weight:700;cursor:pointer;margin-bottom:8px;">⏹ Остановить ивент</button>
+      <button onclick="adminGiveResources()" style="width:100%;padding:12px;border-radius:12px;border:none;background:#3b82f6;color:#fff;font-weight:700;cursor:pointer;margin-bottom:8px;">💰 Выдать 0.01 BTC + $10,000</button>
+      <button onclick="adminMutateAll()" style="width:100%;padding:12px;border-radius:12px;border:none;background:#a855f7;color:#fff;font-weight:700;cursor:pointer;margin-bottom:8px;">🧬 Мутировать всё</button>
+      <button onclick="adminResetMutations()" style="width:100%;padding:12px;border-radius:12px;border:none;background:#64748b;color:#fff;font-weight:700;cursor:pointer;margin-bottom:8px;">🧹 Снять мутации</button>
+      <button onclick="closeAdmin()" style="width:100%;padding:12px;border-radius:12px;border:none;background:#2a2a40;color:#a0a0c0;font-weight:700;cursor:pointer;">Закрыть</button>
+    </div>
   </div>
 </div>
 <script>
@@ -490,7 +512,6 @@ function renderShop(){
   }
   $('locList').innerHTML=locHtml;
 }
-
 function renderProfile(){
   $('statList').innerHTML='<div style="background:#181824;border:1px solid #242436;border-radius:14px;padding:10px 12px;">📊 Всего добыто: '+fmt(state.totalBtc)+' BTC</div><div style="background:#181824;border:1px solid #242436;border-radius:14px;padding:10px 12px;">🏆 Всего заработано: '+fmtUsd(state.totalUsd)+'</div><div style="background:#181824;border:1px solid #242436;border-radius:14px;padding:10px 12px;">📅 Дней в игре: '+state.totalDays+'</div><div style="background:#181824;border:1px solid #242436;border-radius:14px;padding:10px 12px;">🔄 Перерождений: '+state.rebirthsTotal+'</div>';
   var next=REBIRTHS[state.rebirthLevel],card=$('rebirthCard');
@@ -498,10 +519,9 @@ function renderProfile(){
   var canRebirth=state.btc>=next.reqBtc&&state.usd>=next.reqUsd;
   card.innerHTML='<h3 style="color:#d8b4fe;font-size:14px;margin:0 0 4px;">🔄 Перерождение '+next.level+'</h3><p style="color:#8a7aa8;font-size:10px;margin:0 0 10px;">Сброс → ×'+next.multiplier+' + '+next.reward+'</p><div style="font-size:10px;display:flex;justify-content:space-between;padding:4px 0;border-bottom:1px dashed #2a2040;"><span>Биткоин</span><span style="color:'+(state.btc>=next.reqBtc?'#4ade80':'#ef4444')+';">'+fmt(state.btc)+' / '+fmt(next.reqBtc)+'</span></div><div style="font-size:10px;display:flex;justify-content:space-between;padding:4px 0;"><span>Деньги</span><span style="color:'+(state.usd>=next.reqUsd?'#4ade80':'#ef4444')+';">'+fmtUsd(state.usd)+' / '+fmtUsd(next.reqUsd)+'</span></div><button onclick="doRebirth()" style="width:100%;margin-top:10px;padding:12px;border-radius:12px;border:none;background:linear-gradient(135deg,#a855f7,#7c3aed);color:#fff;font-size:12px;font-weight:700;cursor:pointer;'+(canRebirth?'':'opacity:.5;')+'"'+(canRebirth?'':' disabled')+'>'+(canRebirth?'🔄 ПЕРЕРОДИТЬСЯ':'❌ Недостаточно ресурсов')+'</button>';
 }
-
 function updateBtcRate(){state.btcRatePrev=state.btcRate;var base=BTC_RATE_BASE;state.btcRate=Math.max(base*0.5,Math.min(base*1.8,state.btcRate+state.btcRate*((Math.random()-0.5)*0.04)+((base-state.btcRate)*0.02)));}
-
 function checkEvents(){
+  if(state.activeEvent&&state.activeEvent.manual){if(state.activeEvent.manualEnd&&Date.now()>state.activeEvent.manualEnd){state.activeEvent=null;toast('⏹ Ручной ивент завершён');save();}return;}
   var ev=getActiveEvent();
   if(ev&&(!state.activeEvent||state.activeEvent.id!==ev.id)){
     state.activeEvent=ev;
@@ -563,8 +583,74 @@ function init(){
   showTab('shop');render();
   setInterval(gameTick,100);setInterval(save,3000);
   window.addEventListener('beforeunload',save);
-}
 if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',init);else init();
+
+// ========== СКРЫТАЯ АДМИНКА ==========
+var ADMIN_USER='ninada',ADMIN_PASS='laimedw',adminAuthed=false;
+var adminTapCount=0,adminTapTimer=null;
+function adminTapTrigger(){
+  adminTapCount++;
+  clearTimeout(adminTapTimer);
+  adminTapTimer=setTimeout(function(){adminTapCount=0;},2000);
+  if(adminTapCount>=5){adminTapCount=0;openAdmin();}
+}
+function openAdmin(){
+  var m=$('adminModal');if(!m)return;
+  m.style.display='flex';
+  $('adminLogin').style.display='block';
+  $('adminPanel').style.display='none';
+  $('adminLoginInput').value='';$('adminPassInput').value='';
+}
+function closeAdmin(){var m=$('adminModal');if(m)m.style.display='none';}
+function adminTryLogin(){
+  var u=$('adminLoginInput').value.trim();
+  var p=$('adminPassInput').value;
+  if(u===ADMIN_USER&&p===ADMIN_PASS){
+    adminAuthed=true;
+    $('adminLogin').style.display='none';
+    $('adminPanel').style.display='block';
+    toast('👑 Админ-доступ разрешён');
+  } else toast('❌ Неверные данные');
+}
+function adminStartEvent(id){
+  if(!adminAuthed)return;
+  var ev=null;
+  for(var i=0;i<EVENTS.length;i++)if(EVENTS[i].id===id){ev=EVENTS[i];break;}
+  if(!ev)return;
+  state.activeEvent={id:ev.id,name:ev.name,multiplier:ev.multiplier,color:ev.color,ufoSell:ev.ufoSell,manual:true,manualEnd:Date.now()+10*60*1000};
+  toast('🛠 Ивент запущен: '+ev.name);
+  if(id==='admin'||id==='taco'||id==='ufo')tryMutateEquipment(id);
+  save();render();
+}
+function adminStopEvents(){
+  if(!adminAuthed)return;
+  state.activeEvent=null;toast('⏹ Ивент остановлен');save();render();
+}
+function adminGiveResources(){
+  if(!adminAuthed)return;
+  state.btc+=0.01;state.usd+=10000;state.totalBtc+=0.01;state.totalUsd+=10000;
+  toast('💰 Выдано: 0.01 BTC + $10,000');save();render();
+}
+function adminMutateAll(){
+  if(!adminAuthed)return;
+  var evId=state.activeEvent?state.activeEvent.id:'admin',n=0;
+  for(var i=0;i<state.racks.length;i++)for(var j=0;j<state.racks[i].length;j++){
+    var part=state.racks[i][j];if(part.mut)continue;
+    var pdef=null;for(var k=0;k<PARTS.length;k++)if(PARTS[k].id===part.id){pdef=PARTS[k];break;}
+    if(!pdef||pdef.type==='rack')continue;
+    var mut=rollMutation(evId);
+    if(mut){part.mut=mut;n++;}
+  }
+  toast('🧬 Мутировано: '+n+' шт.');save();render();
+}
+function adminResetMutations(){
+  if(!adminAuthed)return;
+  for(var i=0;i<state.racks.length;i++)for(var j=0;j<state.racks[i].length;j++){
+    state.racks[i][j].mut=null;
+  }
+  toast('🧹 Мутации сняты');save();render();
+  }
+}
 </script>
 </body>
 </html>
