@@ -1,0 +1,570 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>Mining Empire: Events</title>
+</head>
+<body style="margin:0;padding:0;background:#0a0a0f;font-family:-apple-system,'Segoe UI',Roboto,sans-serif;color:#e0e0f0;">
+<div id="app" style="max-width:420px;margin:0 auto;min-height:100vh;background:#0e0e16;padding:12px 14px 90px;box-sizing:border-box;">
+
+  <div style="display:flex;justify-content:space-between;font-size:11px;color:#6a6a8a;margin-bottom:8px;">
+    <span id="clock">9:41</span><span>📶 WiFi 🔋 <span id="mskTime">--:--</span> (+7 Бийск)</span>
+  </div>
+
+  <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
+    <div>
+      <div style="font-size:18px;font-weight:800;">⛏ Mining Empire</div>
+      <div id="locName" style="font-size:11px;color:#6a6a8a;">Гараж</div>
+    </div>
+    <div style="text-align:right;">
+      <div style="font-size:9px;color:#6a6a8a;">ДЕНЬ</div>
+      <div id="dayCounter" style="font-size:14px;font-weight:700;color:#4ade80;">1</div>
+    </div>
+  </div>
+
+  <div style="background:linear-gradient(135deg,#1a1a28,#1e1e30);border:1px solid #2a2a40;border-radius:16px;padding:12px 14px;display:flex;gap:10px;margin-bottom:8px;">
+    <div style="flex:1;"><div style="font-size:9px;color:#6a6a8a;">БИТКОИН</div><div id="walletBtc" style="font-size:16px;font-weight:800;color:#fbbf24;">0.00000000 BTC</div></div>
+    <div style="flex:1;text-align:right;"><div style="font-size:9px;color:#6a6a8a;">ДЕНЬГИ</div><div id="walletUsd" style="font-size:16px;font-weight:800;color:#4ade80;">$0.00</div></div>
+  </div>
+
+  <div style="background:rgba(251,191,36,.08);border:1px solid rgba(251,191,36,.25);border-radius:12px;padding:8px 12px;display:flex;justify-content:space-between;font-size:11px;margin-bottom:8px;">
+    <span style="color:#fbbf24;">📈 Курс BTC</span>
+    <span id="btcRate" style="font-weight:700;">$64,000</span>
+  </div>
+
+  <div id="eventBanner" style="display:none;background:linear-gradient(135deg,#3b2a4a,#4a2a6a);border:1px solid #7c3aed;border-radius:12px;padding:8px 12px;justify-content:space-between;align-items:center;font-size:11px;margin-bottom:8px;">
+    <span id="eventName" style="color:#d8b4fe;font-weight:700;">🎉 ИВЕНТ</span>
+    <span id="eventTimer" style="color:#fff;font-weight:800;">00:00</span>
+  </div>
+
+  <div style="display:flex;gap:6px;margin-bottom:8px;">
+    <div style="flex:1;background:#181824;border:1px solid #242436;border-radius:12px;padding:8px 4px;text-align:center;"><div style="font-size:9px;color:#6a6a8a;">ХЕШРЕЙТ</div><div id="statHash" style="font-size:12px;font-weight:700;">0 MH/s</div></div>
+    <div style="flex:1;background:#181824;border:1px solid #242436;border-radius:12px;padding:8px 4px;text-align:center;"><div style="font-size:9px;color:#6a6a8a;">СТОЙКИ</div><div id="statRacks" style="font-size:12px;font-weight:700;">0/1</div></div>
+    <div style="flex:1;background:#181824;border:1px solid #242436;border-radius:12px;padding:8px 4px;text-align:center;"><div style="font-size:9px;color:#6a6a8a;">ДОХОД/ДЕНЬ</div><div id="statDaily" style="font-size:12px;font-weight:700;">$0</div></div>
+  </div>
+
+  <div id="mineStatus" style="background:rgba(107,114,128,.15);color:#9ca3af;border:1px solid rgba(107,114,128,.3);border-radius:12px;padding:8px 12px;text-align:center;font-size:11px;font-weight:700;margin-bottom:8px;">⏸ Майнинг остановлен</div>
+
+  <div style="background:rgba(239,68,68,.08);border:1px solid rgba(239,68,68,.25);border-radius:12px;padding:8px 12px;display:flex;justify-content:space-between;margin-bottom:8px;">
+    <span style="font-size:10px;color:#fca5a5;">🏛 Налог</span>
+    <span id="taxValue" style="font-size:12px;font-weight:700;color:#ef4444;">$0/день</span>
+  </div>
+
+  <div style="background:#181824;border:1px solid #242436;border-radius:14px;padding:10px 12px;margin-bottom:8px;">
+    <div style="display:flex;justify-content:space-between;font-size:10px;margin-bottom:5px;">
+      <span style="color:#6a6a8a;">Прогресс дня (4 мин)</span><span id="dayProgress" style="font-weight:700;color:#4ade80;">0%</span>
+    </div>
+    <div style="height:7px;background:#22223a;border-radius:4px;overflow:hidden;"><div id="dayBar" style="height:100%;width:0%;background:linear-gradient(90deg,#4ade80,#22c55e);"></div></div>
+    <div style="display:flex;justify-content:space-between;font-size:10px;margin:8px 0 5px;">
+      <span style="color:#6a6a8a;">Температура</span><span id="tempValue" style="font-weight:700;color:#4ade80;">32°C</span>
+    </div>
+    <div style="height:7px;background:#22223a;border-radius:4px;overflow:hidden;"><div id="tempBar" style="height:100%;width:20%;background:linear-gradient(90deg,#4ade80,#22c55e);"></div></div>
+  </div>
+
+  <button onclick="sellUfo()" id="ufoBtn" style="display:none;width:100%;padding:14px;border-radius:14px;border:none;background:linear-gradient(135deg,#10b981,#059669);color:#fff;font-size:13px;font-weight:800;cursor:pointer;margin-bottom:8px;">👽 ПРОДАТЬ ВСЕ ПО ×7 (Захват Инопланетян)</button>
+
+  <button onclick="toggleMining()" id="mineToggle" style="width:100%;padding:14px;border-radius:14px;border:none;background:linear-gradient(135deg,#4ade80,#22c55e);color:#0a0a0f;font-size:13px;font-weight:800;cursor:pointer;margin-bottom:8px;">▶ НАЧАТЬ МАЙНИНГ</button>
+
+  <div style="display:flex;gap:6px;margin-bottom:8px;flex-wrap:wrap;">
+    <button onclick="showTab('shop')" style="flex:1;min-width:70px;padding:10px 4px;border-radius:10px;border:1px solid #2a2a40;background:#22223a;color:#e0e0f0;font-size:11px;font-weight:700;cursor:pointer;">🛒 Магазин</button>
+    <button onclick="showTab('profile')" style="flex:1;min-width:70px;padding:10px 4px;border-radius:10px;border:1px solid #2a2a40;background:#22223a;color:#e0e0f0;font-size:11px;font-weight:700;cursor:pointer;">👤 Профиль</button>
+    <button onclick="showTab('settings')" style="flex:1;min-width:70px;padding:10px 4px;border-radius:10px;border:1px solid #2a2a40;background:#22223a;color:#e0e0f0;font-size:11px;font-weight:700;cursor:pointer;">⚙ Настройки</button>
+    <button onclick="openTutorial()" style="flex:1;min-width:70px;padding:10px 4px;border-radius:10px;border:1px solid #2a2a40;background:#22223a;color:#e0e0f0;font-size:11px;font-weight:700;cursor:pointer;">📖 Книжка</button>
+  </div>
+
+  <div id="tab_shop" style="display:none;margin-bottom:8px;">
+    <div style="font-size:11px;color:#6a6a8a;font-weight:700;margin:8px 0 4px;">Комплектующие</div>
+    <div id="partList" style="display:flex;flex-direction:column;gap:7px;"></div>
+    <div style="font-size:11px;color:#6a6a8a;font-weight:700;margin:12px 0 4px;">Локации</div>
+    <div id="locList" style="display:flex;flex-direction:column;gap:7px;"></div>
+  </div>
+
+  <div id="tab_profile" style="display:none;margin-bottom:8px;">
+    <button onclick="sellAllBtc()" style="width:100%;padding:14px;border-radius:14px;border:none;background:linear-gradient(135deg,#fbbf24,#f59e0b);color:#0a0a0f;font-size:13px;font-weight:800;cursor:pointer;margin-bottom:8px;">💵 ПРОДАТЬ ВСЕ БИТКОИНЫ</button>
+    <div id="statList" style="display:flex;flex-direction:column;gap:7px;margin-bottom:8px;"></div>
+    <div id="rebirthCard" style="background:linear-gradient(135deg,#1a1424,#22183a);border:1px solid #4a2a6a;border-radius:16px;padding:14px;margin-bottom:8px;"></div>
+    <button onclick="hardReset()" style="width:100%;padding:12px;border-radius:12px;border:none;background:#2a2a40;color:#a0a0c0;font-size:12px;font-weight:700;cursor:pointer;">🗑 Полный сброс</button>
+  </div>
+
+  <div id="tab_settings" style="display:none;margin-bottom:8px;">
+    <div style="display:flex;justify-content:space-between;align-items:center;padding:12px;background:#181824;border:1px solid #242436;border-radius:14px;margin-bottom:7px;">
+      <span style="font-size:12px;">📳 Вибрация</span>
+      <button id="swVibration" onclick="toggleSetting('vibration')" style="width:44px;height:24px;border-radius:12px;border:none;background:#2a2a40;position:relative;cursor:pointer;padding:0;"><span id="swVibrationDot" style="position:absolute;top:2px;left:2px;width:20px;height:20px;border-radius:50%;background:#fff;display:block;"></span></button>
+    </div>
+    <div style="display:flex;justify-content:space-between;align-items:center;padding:12px;background:#181824;border:1px solid #242436;border-radius:14px;margin-bottom:7px;">
+      <span style="font-size:12px;">🖥 Показывать оборудование</span>
+      <button id="swShowEquip" onclick="toggleSetting('showEquip')" style="width:44px;height:24px;border-radius:12px;border:none;background:#4ade80;position:relative;cursor:pointer;padding:0;"><span id="swShowEquipDot" style="position:absolute;top:2px;left:2px;width:20px;height:20px;border-radius:50%;background:#fff;display:block;transform:translateX(20px);"></span></button>
+    </div>
+    <div style="display:flex;justify-content:space-between;align-items:center;padding:12px;background:#181824;border:1px solid #242436;border-radius:14px;margin-bottom:7px;">
+      <span style="font-size:12px;">🔊 Звуки</span>
+      <button id="swSound" onclick="toggleSetting('sound')" style="width:44px;height:24px;border-radius:12px;border:none;background:#4ade80;position:relative;cursor:pointer;padding:0;"><span id="swSoundDot" style="position:absolute;top:2px;left:2px;width:20px;height:20px;border-radius:50%;background:#fff;display:block;transform:translateX(20px);"></span></button>
+    </div>
+    <button onclick="openTutorial()" style="width:100%;padding:12px;border-radius:12px;border:none;background:#4ade80;color:#0a0a0f;font-size:12px;font-weight:700;cursor:pointer;">📖 Открыть туториал</button>
+  </div>
+
+  <div id="equipSection" style="margin-top:8px;">
+    <div style="font-size:11px;color:#6a6a8a;font-weight:700;display:flex;justify-content:space-between;margin-bottom:4px;">
+      <span>Оборудование на складе</span><span id="equipCount" style="color:#4ade80;">0</span>
+    </div>
+    <div id="equipList" style="display:flex;flex-direction:column;gap:7px;"></div>
+  </div>
+</div>
+
+<div id="toast" style="position:fixed;bottom:20px;left:50%;transform:translateX(-50%) translateY(20px);background:#1e1e30;border:1px solid #2a2a40;color:#e0e0f0;padding:8px 14px;border-radius:20px;font-size:11px;opacity:0;transition:all .3s;pointer-events:none;z-index:200;white-space:nowrap;max-width:90%;"></div>
+
+<div id="modal" style="position:fixed;inset:0;background:rgba(10,10,15,.85);z-index:300;display:none;align-items:center;justify-content:center;padding:20px;">
+  <div style="background:#181824;border:1px solid #2a2a40;border-radius:20px;padding:22px 20px;width:100%;max-width:320px;text-align:center;">
+    <h3 id="modalTitle" style="color:#e0e0f0;font-size:15px;margin:0 0 8px;">Уведомление</h3>
+    <p id="modalText" style="color:#6a6a8a;font-size:12px;line-height:1.4;margin:0 0 16px;">Текст</p>
+    <button id="modalOk" onclick="closeModal()" style="width:100%;padding:12px;border-radius:12px;border:none;background:#4ade80;color:#0a0a0f;font-weight:700;font-size:13px;cursor:pointer;">OK</button>
+    <button id="modalCancel" onclick="closeModal()" style="display:none;width:100%;padding:12px;border-radius:12px;border:none;background:#2a2a40;color:#a0a0c0;font-weight:700;font-size:13px;cursor:pointer;margin-top:8px;">Отмена</button>
+  </div>
+</div>
+
+<div id="tutorialModal" style="position:fixed;inset:0;background:rgba(10,10,15,.95);z-index:400;display:none;padding:50px 16px 20px;overflow-y:auto;">
+  <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:14px;">
+    <h3 style="color:#e0e0f0;font-size:17px;margin:0;">📖 Как играть</h3>
+    <button onclick="closeTutorial()" style="width:32px;height:32px;border-radius:50%;background:#22223a;border:1px solid #2a2a40;color:#a0a0c0;font-size:16px;cursor:pointer;">✕</button>
+  </div>
+  <div style="background:#181824;border:1px solid #242436;border-radius:14px;padding:14px 16px;margin-bottom:10px;">
+    <h4 style="color:#4ade80;font-size:13px;margin:0 0 6px;">⛏ 1. Майнинг</h4>
+    <p style="color:#a0a0c0;font-size:11px;line-height:1.5;margin:0;">Нажми «НАЧАТЬ МАЙНИНГ» — биткоины капают. Следи за температурой.</p>
+  </div>
+  <div style="background:#181824;border:1px solid #242436;border-radius:14px;padding:14px 16px;margin-bottom:10px;">
+    <h4 style="color:#4ade80;font-size:13px;margin:0 0 6px;">💵 2. Продажа</h4>
+    <p style="color:#a0a0c0;font-size:11px;line-height:1.5;margin:0;">В Профиле продай BTC по курсу. В пятницу в 21:40 — инопланетяне скупят в ×7!</p>
+  </div>
+  <div style="background:#181824;border:1px solid #242436;border-radius:14px;padding:14px 16px;margin-bottom:10px;">
+    <h4 style="color:#4ade80;font-size:13px;margin:0 0 6px;">🛒 3. Магазин</h4>
+    <p style="color:#a0a0c0;font-size:11px;line-height:1.5;margin:0;">Видеокарты GTX 1060 → RTX 4090, RTX 1090, материнки, роутеры, кулеры, БП, стойки.</p>
+  </div>
+  <div style="background:#181824;border:1px solid #242436;border-radius:14px;padding:14px 16px;margin-bottom:10px;">
+    <h4 style="color:#4ade80;font-size:13px;margin:0 0 6px;">🎉 4. Ивенты (время Бийска +7)</h4>
+    <p style="color:#a0a0c0;font-size:11px;line-height:1.5;margin:0;">Пн–Пт 21:30 — Админ Абьюз (×5). 21:35 — Тако (×3). Пт 21:40 — Захват Инопланетян (выкуп BTC ×7).</p>
+  </div>
+  <div style="background:#181824;border:1px solid #242436;border-radius:14px;padding:14px 16px;margin-bottom:10px;">
+    <h4 style="color:#4ade80;font-size:13px;margin:0 0 6px;">🧬 5. Мутации</h4>
+    <p style="color:#a0a0c0;font-size:11px;line-height:1.5;margin:0;">Gold ×2 (30%), Silver ×1.5 (40%), Rainbow ×3 (15%), UFO ×10 (1%), Taco ×6 (5%), ADMIN ×1–20.</p>
+  </div>
+  <div style="background:#181824;border:1px solid #242436;border-radius:14px;padding:14px 16px;margin-bottom:10px;">
+    <h4 style="color:#4ade80;font-size:13px;margin:0 0 6px;">🔄 6. Перерождение</h4>
+    <p style="color:#a0a0c0;font-size:11px;line-height:1.5;margin:0;">Сброс → множитель ×1.5–×10 + RTX 1090.</p>
+  </div>
+</div>
+<script>
+var DAY_MS=4*60*1000, BTC_RATE_BASE=64000, SAVE_KEY='miningEmpire_events_v2', EVENT_TZ_OFFSET=7;
+
+var EVENTS = [
+  { id:'admin', name:'АДМИН АБЬЮЗ', multiplier:5, days:[1,2,3,4,5], hour:21, minute:30, durationMin:7, color:'#f87171' },
+  { id:'taco',  name:'ТАКО ИВЕНТ',  multiplier:3, days:[1,2,3,4,5], hour:21, minute:35, durationMin:10, color:'#fbbf24' },
+  { id:'ufo',   name:'ЗАХВАТ ИНОПЛАНЕТЯН', multiplier:1, days:[5], hour:21, minute:40, durationMin:10, color:'#10b981', ufoSell:7 }
+];
+
+var MUTATIONS = [
+  { id:'gold',    name:'Gold',    mult:2,  chance:0.30, color:'#fbbf24', emoji:'🌟' },
+  { id:'silver',  name:'Silver',  mult:1.5,chance:0.40, color:'#cbd5e1', emoji:'⚪' },
+  { id:'rainbow', name:'Rainbow', mult:3,  chance:0.15, color:'#f472b6', emoji:'🌈' },
+  { id:'ufo',     name:'UFO',     mult:10, chance:0.01, color:'#10b981', emoji:'👽' },
+  { id:'taco',    name:'Taco',    mult:6,  chance:0.05, color:'#fb923c', emoji:'🌮' },
+  { id:'admin',   name:'ADMIN',   mult:0,  chance:0.02, color:'#f87171', emoji:'👑', adminRandom:true }
+];
+
+var LOCATIONS=[
+  {id:'garage',name:'Гараж',price:0,maxRacks:1,tempBase:38,taxMult:1.0,desc:'Тесный гараж. 1 стойка.',boost:1.0},
+  {id:'warehouse',name:'Склад №1',price:2500,maxRacks:2,tempBase:35,taxMult:1.1,desc:'Небольшой склад. 2 стойки.',boost:1.15},
+  {id:'hangar',name:'Ангар',price:15000,maxRacks:4,tempBase:32,taxMult:1.25,desc:'Просторный ангар. 4 стойки.',boost:1.35},
+  {id:'factory',name:'Завод',price:80000,maxRacks:8,tempBase:30,taxMult:1.5,desc:'Промышленный завод. 8 стоек.',boost:1.7},
+  {id:'bunker',name:'Бункер',price:350000,maxRacks:16,tempBase:26,taxMult:1.8,desc:'Подземный бункер. 16 стоек.',boost:2.2}
+];
+
+var PARTS=[
+  {id:'gpu_1060',name:'NVIDIA GTX 1060 6GB',price:120,hash:0.5,temp:4,icon:'🖥',type:'gpu'},
+  {id:'gpu_1660',name:'NVIDIA GTX 1660 Super',price:220,hash:0.9,temp:5,icon:'🖥',type:'gpu'},
+  {id:'gpu_1080',name:'NVIDIA GTX 1080 Ti',price:350,hash:1.2,temp:6,icon:'🖥',type:'gpu'},
+  {id:'gpu_3060',name:'NVIDIA RTX 3060',price:400,hash:1.5,temp:6,icon:'🖥',type:'gpu'},
+  {id:'gpu_3070',name:'NVIDIA RTX 3070',price:550,hash:2.0,temp:7,icon:'🖥',type:'gpu'},
+  {id:'gpu_3080',name:'NVIDIA RTX 3080',price:800,hash:3.0,temp:8,icon:'🖥',type:'gpu'},
+  {id:'gpu_3090',name:'NVIDIA RTX 3090',price:1400,hash:4.5,temp:9,icon:'🖥',type:'gpu'},
+  {id:'gpu_4070',name:'NVIDIA RTX 4070 Ti',price:900,hash:3.8,temp:7,icon:'🖥',type:'gpu'},
+  {id:'gpu_4080',name:'NVIDIA RTX 4080',price:1400,hash:5.5,temp:8,icon:'🖥',type:'gpu'},
+  {id:'gpu_4090',name:'NVIDIA RTX 4090',price:2000,hash:8.0,temp:10,icon:'🖥',type:'gpu'},
+  {id:'gpu_1090',name:'NVIDIA RTX 1090 (легенда)',price:10000,hash:15.0,temp:12,icon:'💎',type:'gpu'},
+  {id:'mobo_b450',name:'MSI B450 Tomahawk',price:120,hash:0.5,temp:2,icon:'🔧',type:'mobo'},
+  {id:'mobo_b550',name:'ASUS ROG B550-F',price:200,hash:0.8,temp:2,icon:'🔧',type:'mobo'},
+  {id:'mobo_x570',name:'Gigabyte X570 Aorus',price:300,hash:1.0,temp:3,icon:'🔧',type:'mobo'},
+  {id:'router_tp',name:'TP-Link Archer AX21',price:80,hash:0.3,temp:1,icon:'📡',type:'router'},
+  {id:'router_asus',name:'ASUS RT-AX86U',price:250,hash:0.5,temp:1,icon:'📡',type:'router'},
+  {id:'cooler_arctic',name:'Arctic P12 120mm',price:15,hash:0,temp:-2,icon:'❄️',type:'cooler'},
+  {id:'cooler_noctua',name:'Noctua NF-A12x25',price:35,hash:0,temp:-4,icon:'❄️',type:'cooler'},
+  {id:'psu_600',name:'Corsair CV600 600W',price:70,hash:0,temp:2,icon:'🔌',type:'psu'},
+  {id:'psu_850',name:'Seasonic Focus 850W',price:150,hash:0,temp:2,icon:'🔌',type:'psu'},
+  {id:'psu_1200',name:'Corsair HX1200 1200W',price:300,hash:0,temp:3,icon:'🔌',type:'psu'},
+  {id:'rack',name:'Стойка (риг)',price:800,hash:0,temp:-2,icon:'🗄',type:'rack'}
+];
+
+var REBIRTHS=[
+  {level:1,reqBtc:0.00877,reqUsd:20000,multiplier:1.5,reward:'RTX 1090',rewardId:'gpu_1090',addLoc:null},
+  {level:2,reqBtc:0.05,reqUsd:100000,multiplier:2.0,reward:'Склад + RTX 1090',rewardId:'gpu_1090',addLoc:'warehouse'},
+  {level:3,reqBtc:0.25,reqUsd:500000,multiplier:3.0,reward:'Ангар + RTX 1090',rewardId:'gpu_1090',addLoc:'hangar'},
+  {level:4,reqBtc:1.0,reqUsd:2000000,multiplier:5.0,reward:'Завод + RTX 1090',rewardId:'gpu_1090',addLoc:'factory'},
+  {level:5,reqBtc:5.0,reqUsd:10000000,multiplier:10.0,reward:'Бункер + RTX 1090',rewardId:'gpu_1090',addLoc:'bunker'}
+];
+
+function defaultState(){
+  return {
+    btc:0,usd:0,totalBtc:0,totalUsd:0,totalDays:0,mining:false,temp:32,
+    locations:{garage:true},currentLoc:'garage',
+    inventory:{gpu_1060:1,mobo_b450:1,psu_600:1,rack:1},
+    racks:[[{id:'gpu_1060',mut:null},{id:'mobo_b450',mut:null},{id:'psu_600',mut:null}]],
+    rebirthLevel:0,rebirthMultiplier:1.0,rebirthsTotal:0,
+    dayProgress:0,lastTick:Date.now(),
+    btcRate:BTC_RATE_BASE,btcRatePrev:BTC_RATE_BASE,
+    settings:{vibration:false,showEquip:true,sound:true},lastVibTime:0,
+    activeEvent:null,eventHistory:[],lastEventCheck:0,ufoSellUsed:false
+  };
+}
+var state=defaultState();
+
+function $(id){return document.getElementById(id);}
+function fmt(n,d){if(d===undefined)d=8;return Number(n).toLocaleString('en-US',{minimumFractionDigits:d,maximumFractionDigits:d});}
+function fmtUsd(n){return '$'+Number(n).toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2});}
+function fmtShort(n){if(n>=1e9)return(n/1e9).toFixed(2)+'B';if(n>=1e6)return(n/1e6).toFixed(2)+'M';if(n>=1e3)return(n/1e3).toFixed(2)+'K';return n.toFixed(2);}
+var toastTimer=null;
+function toast(msg){var el=$('toast');if(!el)return;el.textContent=msg;el.style.opacity='1';el.style.transform='translateX(-50%) translateY(0)';clearTimeout(toastTimer);toastTimer=setTimeout(function(){el.style.opacity='0';el.style.transform='translateX(-50%) translateY(20px)';},2000);}
+function showModal(title,text,okCb,cancelCb){$('modalTitle').textContent=title;$('modalText').textContent=text;$('modalOk').onclick=okCb||closeModal;if(cancelCb){$('modalCancel').style.display='block';$('modalCancel').onclick=cancelCb;}else $('modalCancel').style.display='none';$('modal').style.display='flex';}
+function closeModal(){$('modal').style.display='none';}
+function vibrate(ms){if(!state.settings.vibration)return;if(navigator.vibrate)navigator.vibrate(ms);}
+function getBishkekTime(){var now=new Date();return new Date(now.getTime()+(EVENT_TZ_OFFSET*60*60*1000)+now.getTimezoneOffset()*60*1000);}
+
+function getActiveEvent(){
+  var t=getBishkekTime(),day=t.getDay(),nowMin=t.getHours()*60+t.getMinutes();
+  for(var i=0;i<EVENTS.length;i++){
+    var ev=EVENTS[i];
+    if(ev.days.indexOf(day)===-1)continue;
+    var startMin=ev.hour*60+ev.minute;
+    if(nowMin>=startMin&&nowMin<startMin+ev.durationMin)return ev;
+  }
+  return null;
+}
+function getEventMultiplier(){return state.activeEvent?(state.activeEvent.multiplier||1):1;}
+function getEventTimeLeft(){
+  var ev=state.activeEvent;if(!ev)return 0;
+  var t=getBishkekTime(),nowMin=t.getHours()*60+t.getMinutes();
+  var startMin=ev.hour*60+ev.minute;
+  return Math.max(0,startMin+ev.durationMin-nowMin)*60;
+}
+
+function getMutation(id){for(var i=0;i<MUTATIONS.length;i++)if(MUTATIONS[i].id===id)return MUTATIONS[i];return null;}
+function getMutationMult(part){
+  if(!part.mut)return 1;
+  var m=getMutation(part.mut.id);if(!m)return 1;
+  if(m.adminRandom)return part.mut.mult||1;
+  return m.mult;
+}
+function rollMutation(evId){
+  var chance=0.25;
+  if(evId==='admin')chance=0.30;else if(evId==='taco')chance=0.20;else if(evId==='ufo')chance=0.15;
+  if(Math.random()>chance)return null;
+  var r=Math.random(),acc=0;
+  for(var i=0;i<MUTATIONS.length;i++){
+    var m=MUTATIONS[i],ch=m.chance;
+    if(m.id==='admin'&&evId==='admin')ch=0.10;
+    if(m.id==='taco'&&evId==='taco')ch=0.20;
+    if(m.id==='ufo'&&evId==='ufo')ch=0.15;
+    acc+=ch;
+    if(r<acc){
+      var res={id:m.id,mult:m.mult};
+      if(m.adminRandom)res.mult=1+Math.random()*19;
+      return res;
+    }
+  }
+  return null;
+}
+function tryMutateEquipment(evId){
+  var mutated=0;
+  for(var i=0;i<state.racks.length;i++)for(var j=0;j<state.racks[i].length;j++){
+    var part=state.racks[i][j];
+    if(part.mut)continue;
+    var pdef=null;for(var k=0;k<PARTS.length;k++)if(PARTS[k].id===part.id){pdef=PARTS[k];break;}
+    if(!pdef||pdef.type==='rack')continue;
+    var mut=rollMutation(evId);
+    if(mut){
+      part.mut=mut;mutated++;
+      var m=getMutation(mut.id);
+      toast('🧬 '+pdef.name+' → '+m.emoji+' '+m.name+' (×'+(mut.mult||m.mult).toFixed(1)+')');
+    }
+  }
+  if(mutated>0)save();
+  return mutated;
+}
+
+function getLocation(){for(var i=0;i<LOCATIONS.length;i++)if(LOCATIONS[i].id===state.currentLoc)return LOCATIONS[i];return LOCATIONS[0];}
+function getCurrentHashrate(){
+  var h=0;
+  for(var i=0;i<state.racks.length;i++)for(var j=0;j<state.racks[i].length;j++){
+    var part=state.racks[i][j],pdef=null;
+    for(var k=0;k<PARTS.length;k++)if(PARTS[k].id===part.id){pdef=PARTS[k];break;}
+    if(pdef)h+=pdef.hash*getMutationMult(part);
+  }
+  return h*state.rebirthMultiplier*getLocation().boost*getEventMultiplier();
+}
+function getTotalTemp(){
+  var t=getLocation().tempBase;
+  for(var i=0;i<state.racks.length;i++)for(var j=0;j<state.racks[i].length;j++){
+    var part=state.racks[i][j],pdef=null;
+    for(var k=0;k<PARTS.length;k++)if(PARTS[k].id===part.id){pdef=PARTS[k];break;}
+    if(pdef)t+=pdef.temp;
+  }
+  return t;
+}
+function getDailyIncome(){return getCurrentHashrate()*0.00012;}
+function getDailyTax(){return getDailyIncome()*state.btcRate*0.08*getLocation().taxMult;}
+function getMaxRacks(){return getLocation().maxRacks;}
+function getPartsCount(){var c=0;for(var k in state.inventory)if(state.inventory.hasOwnProperty(k))c+=state.inventory[k];return c;}
+
+function toggleMining(){
+  if(state.mining){state.mining=false;toast('⏹ Майнинг остановлен');}
+  else{
+    if(getCurrentHashrate()<=0){toast('⚠️ Нет оборудования');return;}
+    if(state.temp>80){toast('🔥 Слишком горячо!');return;}
+    state.mining=true;toast('⛏ Майнинг запущен');
+  }
+  save();render();
+}
+function sellAllBtc(){
+  if(state.btc<=0){toast('❌ Нет биткоинов');return;}
+  var u=state.btc*state.btcRate;state.usd+=u;state.totalUsd+=u;state.btc=0;
+  toast('💵 Продано за '+fmtUsd(u));vibrate(50);save();render();
+}
+function sellUfo(){
+  if(state.btc<=0){toast('❌ Нет биткоинов');return;}
+  if(state.activeEvent&&state.activeEvent.ufoSell){
+    var u=state.btc*state.btcRate*7;
+    state.usd+=u;state.totalUsd+=u;state.btc=0;
+    toast('👽 Инопланетяне выкупили BTC за '+fmtUsd(u)+' (×7)');
+    vibrate(80);save();render();
+  }
+}
+function buyPart(id){
+  var p=null;for(var i=0;i<PARTS.length;i++)if(PARTS[i].id===id){p=PARTS[i];break;}
+  if(!p)return;
+  if(state.usd<p.price){toast('❌ Недостаточно денег');return;}
+  if(p.type==='rack'){if(state.racks.length>=getMaxRacks()){toast('⚠️ Лимит стоек ('+getMaxRacks()+')');return;}}
+  else{
+    var placed=false;
+    for(var i=0;i<state.racks.length;i++)if(state.racks[i].length<8){placed=true;break;}
+    if(!placed){toast('⚠️ Нужна свободная стойка!');return;}
+  }
+  state.usd-=p.price;state.inventory[id]=(state.inventory[id]||0)+1;
+  if(p.type==='rack')state.racks.push([]);
+  else{for(var i=0;i<state.racks.length;i++)if(state.racks[i].length<8){state.racks[i].push({id:id,mut:null});break;}}
+  toast('✅ Куплено: '+p.name);vibrate(30);save();render();
+}
+function buyLocation(id){
+  var loc=null;for(var i=0;i<LOCATIONS.length;i++)if(LOCATIONS[i].id===id){loc=LOCATIONS[i];break;}
+  if(!loc)return;
+  if(state.locations[id]){toast('Уже куплено');return;}
+  if(state.usd<loc.price){toast('❌ Недостаточно денег');return;}
+  state.usd-=loc.price;state.locations[id]=true;
+  toast('✅ Куплено: '+loc.name);vibrate(30);save();render();
+}
+function setLocation(id){
+  if(!state.locations[id]||state.currentLoc===id)return;
+  var loc=null;for(var i=0;i<LOCATIONS.length;i++)if(LOCATIONS[i].id===id){loc=LOCATIONS[i];break;}
+  if(!loc)return;
+  if(state.racks.length>loc.maxRacks){toast('⚠️ Недостаточно места');return;}
+  state.currentLoc=id;toast('📍 Локация: '+loc.name);save();render();
+}
+function doRebirth(){
+  var next=REBIRTHS[state.rebirthLevel];if(!next)return;
+  if(state.btc<next.reqBtc||state.usd<next.reqUsd){toast('❌ Недостаточно ресурсов');return;}
+  showModal('🔄 Перерождение','Сбросится всё. Вы получите ×'+next.multiplier+' и '+next.reward+'.',function(){
+    var keepSettings=state.settings,keepReb=state.rebirthLevel+1,keepMult=next.multiplier;
+    var keepRebTotal=state.rebirthsTotal+1,keepRate=state.btcRate;
+    state=defaultState();
+    state.settings=keepSettings;state.rebirthLevel=keepReb;state.rebirthMultiplier=keepMult;
+    state.rebirthsTotal=keepRebTotal;state.btcRate=keepRate;
+    state.racks=[[{id:next.rewardId,mut:null}]];
+    state.inventory={};state.inventory[next.rewardId]=1;state.inventory['rack']=1;
+    if(next.addLoc)state.locations[next.addLoc]=true;
+    closeModal();toast('🌟 Перерождение! ×'+next.multiplier);save();render();
+  },closeModal);
+}
+function hardReset(){showModal('🗑 Сброс игры','Весь прогресс будет удалён. Уверены?',function(){localStorage.removeItem(SAVE_KEY);state=defaultState();closeModal();render();toast('Сброшено');},closeModal);}
+function showTab(name){var tabs=['shop','profile','settings'];for(var i=0;i<tabs.length;i++)$('tab_'+tabs[i]).style.display='none';$('tab_'+name).style.display='block';render();}
+function openTutorial(){$('tutorialModal').style.display='block';}
+function closeTutorial(){$('tutorialModal').style.display='none';}
+function toggleSetting(key){
+  state.settings[key]=!state.settings[key];
+  var cap=key.charAt(0).toUpperCase()+key.slice(1);
+  var el=$('sw'+cap),dot=$('sw'+cap+'Dot');
+  if(el){el.style.background=state.settings[key]?'#4ade80':'#2a2a40';if(dot)dot.style.transform=state.settings[key]?'translateX(20px)':'translateX(0)';}
+  save();render();
+}
+function render(){
+  var hash=getCurrentHashrate(),loc=getLocation();
+  $('walletBtc').textContent=fmt(state.btc)+' BTC';
+  $('walletUsd').textContent=fmtUsd(state.usd);
+  var rateStr=fmtUsd(state.btcRate),deltaUp=state.btcRate>=state.btcRatePrev;
+  $('btcRate').innerHTML=rateStr+' <span style="color:'+(deltaUp?'#4ade80':'#ef4444')+';">'+(deltaUp?'▲':'▼')+' '+Math.abs((state.btcRate/state.btcRatePrev-1)*100).toFixed(2)+'%</span>';
+  $('statHash').textContent=fmtShort(hash)+' MH/s';
+  $('statRacks').textContent=state.racks.length+'/'+getMaxRacks();
+  $('statDaily').textContent=fmtUsd(getDailyIncome()*state.btcRate);
+  $('taxValue').textContent=fmtUsd(getDailyTax())+'/день';
+  $('locName').textContent=loc.name;
+  $('dayCounter').textContent='День '+(state.totalDays+1);
+  $('equipCount').textContent=getPartsCount()+' шт';
+  var dayPct=Math.min(100,(state.dayProgress/DAY_MS)*100);
+  $('dayProgress').textContent=Math.floor(dayPct)+'%';$('dayBar').style.width=dayPct+'%';
+  var temp=state.temp;$('tempValue').textContent=Math.round(temp)+'°C';
+  var tempPct=Math.min(100,(temp/100)*100);$('tempBar').style.width=tempPct+'%';
+  var tcolor=temp>70?'#ef4444':temp>50?'#fbbf24':'#4ade80';
+  $('tempBar').style.background='linear-gradient(90deg,'+tcolor+','+tcolor+')';
+  $('tempValue').style.color=tcolor;
+  var ms=$('mineStatus');
+  if(state.mining){ms.style.background='rgba(74,222,128,.15)';ms.style.color='#4ade80';ms.style.borderColor='rgba(74,222,128,.3)';ms.textContent='⛏ Майнинг активен'+(state.activeEvent?' • '+state.activeEvent.name:'');}
+  else{ms.style.background='rgba(107,114,128,.15)';ms.style.color='#9ca3af';ms.style.borderColor='rgba(107,114,128,.3)';ms.textContent='⏸ Майнинг остановлен';}
+  var mt=$('mineToggle');
+  if(state.mining){mt.textContent='⏹ ОСТАНОВИТЬ МАЙНИНГ';mt.style.background='linear-gradient(135deg,#ef4444,#dc2626)';mt.style.color='#fff';}
+  else{mt.textContent='▶ НАЧАТЬ МАЙНИНГ';mt.style.background='linear-gradient(135deg,#4ade80,#22c55e)';mt.style.color='#0a0a0f';}
+  if(state.settings.showEquip){$('equipSection').style.display='block';renderEquipList();}else $('equipSection').style.display='none';
+  renderEventBanner();renderShop();renderProfile();
+}
+
+function renderEventBanner(){
+  var b=$('eventBanner'),ev=state.activeEvent;
+  if(!ev){b.style.display='none';$('ufoBtn').style.display='none';return;}
+  b.style.display='flex';
+  $('eventName').textContent='🎉 '+ev.name+' ×'+(ev.multiplier||1);
+  $('eventName').style.color=ev.color||'#d8b4fe';
+  b.style.borderColor=ev.color||'#7c3aed';
+  var left=getEventTimeLeft(),m=Math.floor(left/60),s=Math.floor(left%60);
+  $('eventTimer').textContent=('0'+m).slice(-2)+':'+('0'+s).slice(-2);
+  if(ev.ufoSell){$('ufoBtn').style.display='block';}
+  else{$('ufoBtn').style.display='none';}
+}
+
+function renderEquipList(){
+  var list=$('equipList'),items=[];
+  for(var i=0;i<state.racks.length;i++)for(var j=0;j<state.racks[i].length;j++){
+    var part=state.racks[i][j],pdef=null;
+    for(var k=0;k<PARTS.length;k++)if(PARTS[k].id===part.id){pdef=PARTS[k];break;}
+    if(pdef)items.push({part:part,pdef:pdef});
+  }
+  if(items.length===0){list.innerHTML='<div style="text-align:center;padding:24px 20px;color:#5a5a7a;font-size:12px;">Нет оборудования. Купите в магазине.</div>';return;}
+  var html='';
+  for(var i=0;i<items.length;i++){
+    var it=items[i],pdef=it.pdef,part=it.part,mut=part.mut?getMutation(part.mut.id):null;
+    var mutTxt='';
+    if(mut)mutTxt=' <span style="color:'+mut.color+';font-size:10px;font-weight:700;">'+mut.emoji+' '+mut.name+' ×'+(part.mut.mult||mut.mult).toFixed(1)+'</span>';
+    html+='<div style="background:'+(mut?'rgba(168,85,247,.08)':'rgba(74,222,128,.05)')+';border:1px solid '+(mut?mut.color+'88':'rgba(74,222,128,.4)')+';border-radius:14px;padding:10px 12px;display:flex;align-items:center;gap:10px;">'+
+      '<div style="width:38px;height:38px;border-radius:10px;background:#22223a;display:flex;align-items:center;justify-content:center;font-size:19px;flex-shrink:0;">'+pdef.icon+'</div>'+
+      '<div style="flex:1;min-width:0;"><div style="font-size:13px;color:#e0e0f0;">'+pdef.name+mutTxt+'</div>'+
+      '<div style="font-size:10px;color:#6a6a8a;">'+(pdef.hash>0?'Хешрейт: +'+(pdef.hash*getMutationMult(part)).toFixed(2):'')+(pdef.temp!==0?(pdef.hash>0?' • ':'')+'Темп: '+(pdef.temp>0?'+':'')+pdef.temp+'°C':'')+'</div></div></div>';
+  }
+  list.innerHTML=html;
+}
+
+function renderShop(){
+  var partHtml='';
+  for(var i=0;i<PARTS.length;i++){
+    var p=PARTS[i],owned=state.inventory[p.id]||0,canBuy=state.usd>=p.price;
+    partHtml+='<div style="background:'+(owned>0?'rgba(74,222,128,.05)':'#181824')+';border:1px solid '+(owned>0?'rgba(74,222,128,.4)':'#242436')+';border-radius:14px;padding:10px 12px;display:flex;align-items:center;gap:10px;">'+
+      '<div style="width:38px;height:38px;border-radius:10px;background:#22223a;display:flex;align-items:center;justify-content:center;font-size:19px;flex-shrink:0;">'+p.icon+'</div>'+
+      '<div style="flex:1;min-width:0;"><div style="font-size:13px;color:#e0e0f0;">'+p.name+(owned>0?' <span style="color:#4ade80;font-size:11px;">×'+owned+'</span>':'')+'</div>'+
+      '<div style="font-size:10px;color:#6a6a8a;">'+(p.hash>0?'Хешрейт: +'+p.hash:'')+(p.temp!==0?(p.hash>0?' • ':'')+'Темп: '+(p.temp>0?'+':'')+p.temp+'°C':'')+'</div></div>'+
+      '<button onclick="buyPart(\''+p.id+'\')" style="padding:8px 12px;border-radius:10px;border:none;font-size:11px;font-weight:700;cursor:pointer;background:'+(canBuy?'#4ade80':'#2a2a40')+';color:'+(canBuy?'#0a0a0f':'#5a5a7a')+';"'+(canBuy?'':' disabled')+'>'+fmtUsd(p.price)+'</button></div>';
+  }
+  $('partList').innerHTML=partHtml;
+  var locHtml='';
+  for(var i=0;i<LOCATIONS.length;i++){
+    var loc=LOCATIONS[i],owned=state.locations[loc.id],active=state.currentLoc===loc.id,canBuy=!owned&&state.usd>=loc.price;
+    locHtml+='<div style="background:'+(owned?'rgba(74,222,128,.05)':'#181824')+';border:1px solid '+(active?'rgba(251,191,36,.6)':owned?'rgba(74,222,128,.4)':'#242436')+';border-radius:14px;padding:10px 12px;display:flex;align-items:center;gap:10px;opacity:'+(!owned&&!canBuy?'.5':'1')+';">'+
+      '<div style="width:38px;height:38px;border-radius:10px;background:#22223a;display:flex;align-items:center;justify-content:center;font-size:19px;flex-shrink:0;">🏭</div>'+
+      '<div style="flex:1;min-width:0;"><div style="font-size:13px;color:#e0e0f0;">'+loc.name+(active?' ✅':'')+'</div>'+
+      '<div style="font-size:10px;color:#6a6a8a;">'+loc.desc+'</div>'+
+      '<div style="font-size:10px;color:#4ade80;">Бонус: ×'+loc.boost+' • Налог: ×'+loc.taxMult+'</div></div>'+
+      (!owned?'<button onclick="buyLocation(\''+loc.id+'\')" style="padding:8px 12px;border-radius:10px;border:none;font-size:11px;font-weight:700;cursor:pointer;background:'+(canBuy?'#4ade80':'#2a2a40')+';color:'+(canBuy?'#0a0a0f':'#5a5a7a')+';"'+(canBuy?'':' disabled')+'>'+fmtUsd(loc.price)+'</button>':'')+
+      (owned&&!active?'<button onclick="setLocation(\''+loc.id+'\')" style="padding:8px 12px;border-radius:10px;border:none;font-size:11px;font-weight:700;cursor:pointer;background:#3b82f6;color:#fff;">Выбрать</button>':'')+'</div>';
+  }
+  $('locList').innerHTML=locHtml;
+}
+
+function renderProfile(){
+  $('statList').innerHTML='<div style="background:#181824;border:1px solid #242436;border-radius:14px;padding:10px 12px;">📊 Всего добыто: '+fmt(state.totalBtc)+' BTC</div><div style="background:#181824;border:1px solid #242436;border-radius:14px;padding:10px 12px;">🏆 Всего заработано: '+fmtUsd(state.totalUsd)+'</div><div style="background:#181824;border:1px solid #242436;border-radius:14px;padding:10px 12px;">📅 Дней в игре: '+state.totalDays+'</div><div style="background:#181824;border:1px solid #242436;border-radius:14px;padding:10px 12px;">🔄 Перерождений: '+state.rebirthsTotal+'</div>';
+  var next=REBIRTHS[state.rebirthLevel],card=$('rebirthCard');
+  if(!next){card.innerHTML='<h3 style="color:#d8b4fe;font-size:14px;margin:0 0 4px;">🌟 Максимальное перерождение</h3><p style="color:#8a7aa8;font-size:10px;margin:0;">Вы достигли максимума.</p>';return;}
+  var canRebirth=state.btc>=next.reqBtc&&state.usd>=next.reqUsd;
+  card.innerHTML='<h3 style="color:#d8b4fe;font-size:14px;margin:0 0 4px;">🔄 Перерождение '+next.level+'</h3><p style="color:#8a7aa8;font-size:10px;margin:0 0 10px;">Сброс → ×'+next.multiplier+' + '+next.reward+'</p><div style="font-size:10px;display:flex;justify-content:space-between;padding:4px 0;border-bottom:1px dashed #2a2040;"><span>Биткоин</span><span style="color:'+(state.btc>=next.reqBtc?'#4ade80':'#ef4444')+';">'+fmt(state.btc)+' / '+fmt(next.reqBtc)+'</span></div><div style="font-size:10px;display:flex;justify-content:space-between;padding:4px 0;"><span>Деньги</span><span style="color:'+(state.usd>=next.reqUsd?'#4ade80':'#ef4444')+';">'+fmtUsd(state.usd)+' / '+fmtUsd(next.reqUsd)+'</span></div><button onclick="doRebirth()" style="width:100%;margin-top:10px;padding:12px;border-radius:12px;border:none;background:linear-gradient(135deg,#a855f7,#7c3aed);color:#fff;font-size:12px;font-weight:700;cursor:pointer;'+(canRebirth?'':'opacity:.5;')+'"'+(canRebirth?'':' disabled')+'>'+(canRebirth?'🔄 ПЕРЕРОДИТЬСЯ':'❌ Недостаточно ресурсов')+'</button>';
+}
+
+function updateBtcRate(){state.btcRatePrev=state.btcRate;var base=BTC_RATE_BASE;state.btcRate=Math.max(base*0.5,Math.min(base*1.8,state.btcRate+state.btcRate*((Math.random()-0.5)*0.04)+((base-state.btcRate)*0.02)));}
+
+function checkEvents(){
+  var ev=getActiveEvent();
+  if(ev&&(!state.activeEvent||state.activeEvent.id!==ev.id)){
+    state.activeEvent=ev;
+    toast('🎉 ИВЕНТ: '+ev.name);
+    if(ev.id==='admin'||ev.id==='taco'||ev.id==='ufo')setTimeout(function(){tryMutateEquipment(ev.id);},1500);
+    save();
+  }else if(!ev&&state.activeEvent){
+    toast('⏹ Ивент окончен: '+state.activeEvent.name);
+    state.activeEvent=null;save();
+  }
+}
+
+function gameTick(){
+  var now=Date.now(),dt=Math.min(now-state.lastTick,1000);state.lastTick=now;
+  var tt=state.mining?getTotalTemp():25;state.temp+=(tt-state.temp)*0.01;if(state.temp<20)state.temp=20;
+  if(state.mining){
+    if(state.temp>85){state.mining=false;toast('🔥 Перегрев!');}
+    if(getCurrentHashrate()<=0){state.mining=false;toast('⚠️ Нет оборудования');}
+    if(state.mining){
+      var d=dt/DAY_MS,e=getDailyIncome()*d;state.btc+=e;state.totalBtc+=e;
+      if(state.settings.vibration&&now-state.lastVibTime>3000&&e>0){vibrate(20);state.lastVibTime=now;}
+      state.dayProgress+=dt;
+      if(state.dayProgress>=DAY_MS){state.dayProgress-=DAY_MS;state.totalDays++;var tax=getDailyTax();if(state.usd>=tax)state.usd-=tax;else{var nb=tax/state.btcRate;if(state.btc>=nb)state.btc-=nb;else{state.btc=0;toast('⚠️ Нечем платить налог!');}}}
+    }
+  }else{state.dayProgress+=dt;if(state.dayProgress>=DAY_MS){state.dayProgress-=DAY_MS;state.totalDays++;}}
+  if(now%5000<100)updateBtcRate();
+  if(now%500<100)checkEvents();
+  render();
+}
+
+function save(){state.lastTick=Date.now();try{localStorage.setItem(SAVE_KEY,JSON.stringify(state));}catch(e){}}
+function load(){
+  try{
+    var raw=localStorage.getItem(SAVE_KEY);
+    if(!raw){state=defaultState();return;}
+    var s=JSON.parse(raw),d=defaultState(),k;
+    for(k in d)if(d.hasOwnProperty(k)&&s[k]===undefined)s[k]=d[k];
+    for(k in s)if(s.hasOwnProperty(k))state[k]=s[k];
+    if(state.racks&&state.racks.length&&typeof state.racks[0][0]==='string'){
+      var nr=[];
+      for(var i=0;i<state.racks.length;i++){var r=[];for(var j=0;j<state.racks[i].length;j++)r.push({id:state.racks[i][j],mut:null});nr.push(r);}
+      state.racks=nr;
+    }
+    if(!state.racks||!state.racks.length||!state.inventory||!Object.keys(state.inventory).length){state=defaultState();}
+    state.activeEvent=getActiveEvent();
+  }catch(e){state=defaultState();}
+}
+
+function init(){
+  load();updateBtcRate();
+  var keys=['Vibration','ShowEquip','Sound'],names=['vibration','showEquip','sound'];
+  for(var i=0;i<keys.length;i++){var on=state.settings[names[i]];var b=$('sw'+keys[i]),dot=$('sw'+keys[i]+'Dot');if(b){b.style.background=on?'#4ade80':'#2a2a40';if(dot)dot.style.transform=on?'translateX(20px)':'translateX(0)';}}
+  setInterval(function(){
+    var d=new Date();
+    $('clock').textContent=('0'+d.getHours()).slice(-2)+':'+('0'+d.getMinutes()).slice(-2);
+    var t=getBishkekTime();
+    $('mskTime').textContent=('0'+t.getHours()).slice(-2)+':'+('0'+t.getMinutes()).slice(-2);
+  },1000);
+  showTab('shop');render();
+  setInterval(gameTick,100);setInterval(save,3000);
+  window.addEventListener('beforeunload',save);
+}
+if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',init);else init();
+</script>
+</body>
+</html>
